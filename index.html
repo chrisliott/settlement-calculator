@@ -3,21 +3,27 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Settlement Net Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Settlement">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14213d">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#212d69">
 <style>
-/* VOICE: calm, exact money tool, newspaper graphics desk
-   IDEA: a closing statement: gross on top, ruled deductions, recovery at the foot
-   PICTURE: the live recovery figure huge, with a waterfall of where the money goes
-   COLOUR and TYPE: stone ground, black ink, brick accent; Schibsted Grotesk
-   LAYOUT: inputs column left, statement right; stacks under 760px */
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--mut:light-dark(#5c5852,#a39d94);--pan:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac3,#3a3631);--acc:light-dark(#c8371e,#ef6a4f);--res:var(--acc);--soft:light-dark(#f3f1ed,#2a2622);--sel:var(--ink);--selInk:var(--bg);--r:6px;--r2:4px;--shadow:none;--tt:none;--ls:normal;--btt:none;--bls:normal;--font:"Schibsted Grotesk",system-ui,sans-serif}
+/* VOICE: confident, plain-spoken injury-practice look
+   IDEA: a firm's case worksheet: navy masthead, white panels, bold blue actions
+   PICTURE: the live recovery figure huge in navy, waterfall below
+   COLOUR and TYPE: white and light grey ground, navy #212d69, action blue #0261e2; Montserrat, uppercase headings
+   LAYOUT: navy title band, inputs left, statement right; square corners */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#0c1130);--ink:light-dark(#000,#f2f4fa);--mut:light-dark(#4b5066,#a9b0cc);--pan:light-dark(#fff,#151c45);--rule:light-dark(#d8dbe5,#2c356b);--acc:light-dark(#0261e2,#4d8ef0);--res:light-dark(#212d69,#ffffff);--soft:light-dark(#eef1f7,#1d2557);--sel:light-dark(#0261e2,#0261e2);--selInk:#fff;--r:0px;--r2:0px;--shadow:light-dark(0 1px 2px rgba(0,0,0,.06),none);--tt:uppercase;--ls:.02em;--btt:uppercase;--bls:.03em;--font:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.top{background:#212d69;color:#fff;margin:calc(-1*clamp(20px,3.5vw,48px)) calc(-1*max(4vw,16px)) 0;padding:clamp(20px,3vw,36px) max(4vw,16px);align-items:center}
+.top h1{color:#fff}.inst{color:#fff;border-color:rgba(255,255,255,.5)}.inst:hover{color:#fff;border-color:#fff}
+.sub{margin-top:18px}
+.seg button{font-weight:600;font-size:14px}
+.bar.n{background:var(--acc)}
+.add{border-style:solid}.reset{font-weight:600}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
 .band{padding:max(clamp(20px,3.5vw,48px),env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) clamp(20px,3.5vw,48px) max(4vw,16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
