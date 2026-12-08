@@ -65,7 +65,7 @@ td small{display:block;color:var(--mut);font-size:13px}
 <div class="grid">
 <div class="pan">
   <div class="seg" role="group" aria-label="Mode"><button id="mF" aria-pressed="true">Settlement → net</button><button id="mR" aria-pressed="false">Target net → settlement</button></div>
-  <div class="seg" role="group" aria-label="Client"><button id="cM" aria-pressed="true">Minor · 25%</button><button id="cA" aria-pressed="false">Adult · ⅓</button></div>
+  <div class="seg" role="group" aria-label="Client"><button id="cM" aria-pressed="true">Minor · 25%</button><button id="cA" aria-pressed="false">Adult · 33.33%</button></div>
   <div class="f" id="fS"><label for="s">Settlement amount</label><div class="in"><span>$</span><input id="s" inputmode="decimal"></div></div>
   <div class="f" id="fT" hidden><label for="t">Target net</label><div class="in"><span>$</span><input id="t" inputmode="decimal"></div></div>
   <div class="f"><label for="c">Costs</label><div class="in"><span>$</span><input id="c" inputmode="decimal"></div></div>
@@ -84,10 +84,10 @@ td small{display:block;color:var(--mut);font-size:13px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={mode:'f',client:'m',s:3500000,t:2000000,c:190000,ded:[{l:'Further deduction',a:750000}],order:'a',pm:25,pa:100/3};
+const DEF={mode:'f',client:'m',s:3500000,t:2000000,c:190000,ded:[{l:'Further deduction',a:750000}],order:'a',pm:25,pa:33.33};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let st;try{st={...clone(DEF),...JSON.parse(localStorage.getItem('setcalc')||'{}')}}catch(e){st=clone(DEF)}
-if(!Array.isArray(st.ded)){st.ded=[{l:'Further deduction',a:typeof st.d==='number'?st.d:750000}]}delete st.d;
+if(!Array.isArray(st.ded)){st.ded=[{l:'Further deduction',a:typeof st.d==='number'?st.d:750000}]}delete st.d;if(Math.abs(st.pa-100/3)<1e-6)st.pa=33.33;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dsum=()=>st.ded.reduce((a,x)=>a+(+x.a||0),0);
 const dname=(x,i)=>(x.l||'').trim()||('Deduction '+(i+1));
