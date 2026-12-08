@@ -61,12 +61,21 @@ td small{display:block;color:var(--mut);font-size:13px}
 .help{position:relative;background:var(--pan);border-left:4px solid var(--acc);border-radius:6px;padding:14px 52px 14px 16px;margin:10px 0 18px;font-size:15px}
 .help b{display:block;margin-bottom:2px}.help .x{position:absolute;top:6px;right:6px;width:44px}
 .trow{display:flex;align-items:center;gap:12px;margin-bottom:16px}.trow .seg{flex:1;margin:0}.tl{font-size:15px;font-weight:500;color:var(--mut);margin:0;width:4.4em;flex:none}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--rule);margin:14px 0 18px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:44px;font-family:inherit;font-size:15px;font-weight:500;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:-8px 0 8px;color:var(--ink);font-size:15px}.chk[hidden]{display:none}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.tiers{margin-top:18px}.tiers th{text-align:right;font-weight:500;color:var(--mut);font-size:13px;padding:6px 0 6px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}.tiers th:first-child{text-align:left;padding-left:0}
+.tiers td{text-align:right;padding-left:10px;white-space:nowrap}.tiers td:first-child{text-align:left;padding-left:0;white-space:normal}.tiers tr.z td{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:18px 0 0;line-height:1.5}
 .reset{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;min-height:44px;padding:0 14px;font:500 14px inherit;cursor:pointer;width:100%}
 @media(prefers-reduced-motion:no-preference){.bar{transition:left .35s,width .35s}}
 </style></head><body>
 <div class="band">
 <div class="top"><h1>Settlement net calculator</h1><button class="inst" id="inst" hidden>Install app</button></div>
 <div class="help" id="help" hidden><b id="helpT"></b><span id="helpB"></span><button class="x" id="helpX" aria-label="Close">×</button></div>
+<nav class="tabs" role="tablist" aria-label="Calculators"><button role="tab" id="t1" aria-selected="true" aria-controls="p1">Flat fee</button><button role="tab" id="t2" aria-selected="false" aria-controls="p2">NJ sliding scale</button></nav>
+<section id="p1" role="tabpanel" aria-labelledby="t1">
 <p class="sub">Settlement, less costs, then the fee on what remains, then any further deductions you list. Pick Settlement to find the settlement needed for the recovery you want.</p>
 <div class="grid">
 <div class="pan">
@@ -86,11 +95,32 @@ td small{display:block;color:var(--mut);font-size:13px}
   <table><tbody id="tb"></tbody></table>
 </div>
 </div>
+</section>
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+<p class="sub">Fee limits under N.J. Court Rule 1:21-7(c), figured on the recovery after costs. Further deductions such as liens come off after the fee.</p>
+<div class="grid">
+<div class="pan">
+  <div class="trow"><div class="tl" id="pl2L">Plaintiff</div><div class="seg" role="group" aria-labelledby="pl2L"><button id="a2" aria-pressed="true">Adult</button><button id="m2" aria-pressed="false">Minor</button></div></div>
+  <label class="chk" id="preW" hidden><input type="checkbox" id="pre"> Settled before trial (flat 25%)</label>
+  <div class="f"><label for="s2">Settlement amount</label><div class="in"><span>$</span><input id="s2" inputmode="decimal"></div></div>
+  <div class="f"><label for="c2">Costs</label><div class="in"><span>$</span><input id="c2" inputmode="decimal"></div></div>
+  <div class="f"><label for="o2">Rate over $3,000,000</label><div class="in"><input id="o2" inputmode="decimal"><span>%</span></div><div class="hint">Set by the court on application under R. 1:21-7(f). 20% is only a placeholder.</div></div>
+  <div class="f"><label>Further deductions</label><div id="dl2"></div><button class="add" id="addD2">+ Add deduction</button></div>
+</div>
+<div class="pan">
+  <div class="res"><div class="big" id="big2">$0</div><div class="cap">recovery</div></div>
+  <div class="cap" id="line2"></div>
+  <div class="scroll"><table class="tiers"><thead><tr><th>Tier</th><th>Rate</th><th>Amount</th><th>Fee</th></tr></thead><tbody id="tt"></tbody></table></div>
+  <table><tbody id="sum2"></tbody></table>
+  <p class="note">Verify before relying on these figures. They are the maximum fees the rule allows on tort claims for personal injury, wrongful death or property loss, not a fee quote. For a minor or incapacitated client, the flat 25% applies to a settlement reached before trial; otherwise the tiers apply. Amounts over $3,000,000 need a court application. Check the current rule and the retainer agreement.</p>
+</div>
+</div>
+</section>
 </div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={mode:'f',client:'m',s:3500000,t:2000000,c:190000,ded:[{l:'Further deduction',a:750000}],order:'a',pm:25,pa:33.33};
+const DEF={mode:'f',client:'m',s:3500000,t:2000000,c:190000,ded:[{l:'Further deduction',a:750000}],order:'a',pm:25,pa:33.33,tab:1,nm:false,npre:true,no:20};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let st;try{st={...clone(DEF),...JSON.parse(localStorage.getItem('setcalc')||'{}')}}catch(e){st=clone(DEF)}
 if(!Array.isArray(st.ded)){st.ded=[{l:'Further deduction',a:typeof st.d==='number'?st.d:750000}]}delete st.d;if(Math.abs(st.pa-100/3)<1e-6)st.pa=33.33;
@@ -141,7 +171,40 @@ $('p').addEventListener('blur',()=>{$('p').value=fmtP(pct())});
 $('mF').onclick=()=>{st.mode='f';render()};$('mR').onclick=()=>{st.mode='r';render()};
 $('cM').onclick=()=>{st.client='m';fill();render()};$('cA').onclick=()=>{st.client='a';fill();render()};
 $('rst').onclick=()=>{st=clone(DEF);fill();render()};
-fill();render();
+const NJ=[[750000,100/3,'33⅓%'],[750000,30,'30%'],[750000,25,'25%'],[750000,20,'20%']];
+const dedHTML=k=>st.ded.map((x,i)=>`<div class="dr"><div class="in lab"><input data-i="${i}" data-k="l" aria-label="Deduction ${i+1} label" placeholder="Label" value="${esc(x.l)}"></div><div class="in"><span>$</span><input data-i="${i}" data-k="a" inputmode="decimal" aria-label="Deduction ${i+1} amount" value="${fmtIn(+x.a||0)}"></div><button class="x" data-i="${i}" aria-label="Remove deduction ${i+1}">×</button></div>`).join('');
+function nj(){
+  const base=Math.max(0,st.s-st.c);let fee=0,rows=[];
+  if(st.nm&&st.npre){fee=base*.25;rows=[['Minor, settled before trial','25%',base,fee]]}
+  else{let left=base,lo=0;for(const [w,p,lab] of NJ){const a=Math.min(left,w);rows.push([`${money(lo)} to ${money(lo+w)}`,lab,a,a*p/100]);fee+=a*p/100;left-=a;lo+=w}
+    const o=Math.max(0,Math.min(99,st.no));rows.push(['Over $3,000,000',fmtP(o)+'%',left,left*o/100]);fee+=left*o/100}
+  return{base,fee,rows,net:base-fee-dsum()};
+}
+function fill2(){$('s2').value=fmtIn(st.s);$('c2').value=fmtIn(st.c);$('o2').value=fmtP(st.no);$('pre').checked=st.npre;$('dl2').innerHTML=dedHTML()}
+function render2(){
+  $('a2').setAttribute('aria-pressed',!st.nm);$('m2').setAttribute('aria-pressed',st.nm);$('preW').hidden=!st.nm;
+  const r=nj(),eff=r.base>0?r.fee/r.base*100:0;
+  $('big2').textContent=money(r.net);
+  $('line2').textContent=`${st.nm?(st.npre?'minor, settled before trial':'minor, at trial'):'adult'} · fee ${money(r.fee)}, an overall ${eff.toFixed(2)}% of the recovery after costs`;
+  $('tt').innerHTML=r.rows.map(([t,p,a,f])=>`<tr class="${a>0?'':'z'}"><td>${t}</td><td>${p}</td><td>${money(a)}</td><td>${money(f)}</td></tr>`).join('')+`<tr class="tot"><td>Total fee</td><td></td><td>${money(r.base)}</td><td>${money(r.fee)}</td></tr>`;
+  $('sum2').innerHTML=[['Settlement',money(st.s)],['Less costs','−'+money(st.c)],['Recovery after costs',money(r.base)],['Less fee','−'+money(r.fee)],...st.ded.map((x,i)=>['Less '+esc(dname(x,i)),'−'+money(+x.a||0)])].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+`<tr class="tot"><td>Recovery</td><td>${money(r.net)}</td></tr>`;
+  save();
+}
+const b2=(id,k)=>{const el=$(id);el.addEventListener('input',()=>{st[k]=num(el.value);render2()});el.addEventListener('blur',()=>{el.value=fmtIn(st[k])})};
+b2('s2','s');b2('c2','c');
+$('o2').addEventListener('input',()=>{st.no=Math.min(99,Math.max(0,num($('o2').value)));render2()});
+$('o2').addEventListener('blur',()=>{$('o2').value=fmtP(st.no)});
+$('pre').addEventListener('change',()=>{st.npre=$('pre').checked;render2()});
+$('a2').onclick=()=>{st.nm=false;render2()};$('m2').onclick=()=>{st.nm=true;render2()};
+$('dl2').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i;if(!st.ded[i])return;if(el.dataset.k==='l')st.ded[i].l=el.value;else st.ded[i].a=num(el.value);render2()});
+$('dl2').addEventListener('focusout',e=>{const el=e.target;if(el.dataset.k==='a'&&st.ded[+el.dataset.i])el.value=fmtIn(st.ded[+el.dataset.i].a)});
+$('dl2').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;st.ded.splice(+b.dataset.i,1);fill2();render2()});
+$('addD2').onclick=()=>{st.ded.push({l:'',a:0});fill2();render2();const ins=$('dl2').querySelectorAll('.lab input');ins[ins.length-1]?.focus()};
+function show(n){st.tab=n;$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);
+  if(n===1){fill();render()}else{fill2();render2()}}
+$('t1').onclick=()=>{show(1);try{location.hash='flat'}catch(e){}};$('t2').onclick=()=>{show(2);try{location.hash='nj-scale'}catch(e){}};
+addEventListener('hashchange',()=>{if(location.hash==='#nj-scale')show(2);else if(location.hash==='#flat')show(1)});
+show(location.hash==='#nj-scale'?2:location.hash==='#flat'?1:(st.tab===2?2:1));
 }
 </script>
 <script>{
