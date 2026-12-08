@@ -60,19 +60,20 @@ td small{display:block;color:var(--mut);font-size:13px}
 .inst{margin-left:auto;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mut);font:500 13px inherit;cursor:pointer;white-space:nowrap}.inst:hover{color:var(--ink);border-color:var(--ink)}
 .help{position:relative;background:var(--pan);border-left:4px solid var(--acc);border-radius:6px;padding:14px 52px 14px 16px;margin:10px 0 18px;font-size:15px}
 .help b{display:block;margin-bottom:2px}.help .x{position:absolute;top:6px;right:6px;width:44px}
+.tl{font-size:14px;color:var(--mut);margin:0 0 4px}
 .reset{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;min-height:44px;padding:0 14px;font:500 14px inherit;cursor:pointer;width:100%}
 @media(prefers-reduced-motion:no-preference){.bar{transition:left .35s,width .35s}}
 </style></head><body>
 <div class="band">
 <div class="top"><h1>Settlement net calculator</h1><button class="inst" id="inst" hidden>Install app</button></div>
 <div class="help" id="help" hidden><b id="helpT"></b><span id="helpB"></span><button class="x" id="helpX" aria-label="Close">×</button></div>
-<p class="sub">Settlement, less costs, then the fee on what remains, then any further deductions you list. Switch to reverse to find the settlement needed for a target net.</p>
+<p class="sub">Settlement, less costs, then the fee on what remains, then any further deductions you list. Pick Settlement to find the settlement needed for the recovery you want.</p>
 <div class="grid">
 <div class="pan">
-  <div class="seg" role="group" aria-label="Mode"><button id="mF" aria-pressed="true">Settlement → net</button><button id="mR" aria-pressed="false">Target net → settlement</button></div>
+  <div class="tl" id="tgtL">Target</div><div class="seg" role="group" aria-labelledby="tgtL"><button id="mR" aria-pressed="false">Settlement</button><button id="mF" aria-pressed="true">Recovery</button></div>
   <div class="seg" role="group" aria-label="Client"><button id="cM" aria-pressed="true">Minor · 25%</button><button id="cA" aria-pressed="false">Adult · 33.33%</button></div>
   <div class="f" id="fS"><label for="s">Settlement amount</label><div class="in"><span>$</span><input id="s" inputmode="decimal"></div></div>
-  <div class="f" id="fT" hidden><label for="t">Target net</label><div class="in"><span>$</span><input id="t" inputmode="decimal"></div></div>
+  <div class="f" id="fT" hidden><label for="t">Target recovery</label><div class="in"><span>$</span><input id="t" inputmode="decimal"></div></div>
   <div class="f"><label for="c">Costs</label><div class="in"><span>$</span><input id="c" inputmode="decimal"></div></div>
   <div class="f"><label for="p">Fee</label><div class="in"><input id="p" inputmode="decimal"><span>%</span></div><div class="hint">Set by the minor or adult choice. You can type another rate.</div></div>
   <div class="f"><label>Further deductions</label><div id="dl"></div><button class="add" id="addD">+ Add deduction</button></div>
@@ -117,16 +118,16 @@ function render(){
   const S=R?rev(st.t,o):st.s, r=fwd(S,o);
   const who=st.client==='m'?'minor':'adult', ordTxt=o==='a'?'fee taken after costs':'fee taken on the gross';
   $('big').textContent=money(R?S:r.net);
-  $('cap').textContent=R?'settlement needed':'net';
-  $('line').textContent=(R?`for a ${money(st.t)} net · `:'')+`${who}, ${fmtP(pct())}% ${ordTxt}`;
+  $('cap').textContent=R?'settlement needed':'recovery';
+  $('line').textContent=(R?`for a ${money(st.t)} recovery · `:'')+`${who}, ${fmtP(pct())}% ${ordTxt}`;
   const steps=(o==='a'?[['Costs',r.C],['Fee',r.fee]]:[['Fee',r.fee],['Costs',r.C]]).concat(st.ded.map((x,i)=>[dname(x,i),+x.a||0]));
-  let run=S;const items=[['Settlement',0,S,'']];for(const [l,w] of steps){run-=w;items.push([l,run,w,'d'])}items.push(['Net',0,r.net,'n']);
+  let run=S;const items=[['Settlement',0,S,'']];for(const [l,w] of steps){run-=w;items.push([l,run,w,'d'])}items.push(['Recovery',0,r.net,'n']);
   const M=Math.max(S,1);
   $('wf').innerHTML=items.map(([l,a,w,k])=>`<div class="row"><span>${esc(l)}</span><div class="trk"><div class="bar ${k}" style="left:${Math.max(0,a)/M*100}%;width:${Math.max(0,w)/M*100}%"></div></div><b>${k==='d'?'−':''}${money(w)}</b></div>`).join('');
   const feeBase=o==='a'?`${fmtP(pct())}% of ${money(S-r.C)} (after costs)`:`${fmtP(pct())}% of ${money(S)} (gross)`;
   const rows=[['Settlement',money(S),R?'Solved for the target net':''],['Less costs','−'+money(r.C),''],['Less fee','−'+money(r.fee),feeBase],...st.ded.map((x,i)=>['Less '+esc(dname(x,i)),'−'+money(+x.a||0),''])];
   if(o==='g'){const t=rows[1];rows[1]=rows[2];rows[2]=t}
-  $('tb').innerHTML=rows.map(([a,b,n])=>`<tr><td>${a}${n?`<small>${n}</small>`:''}</td><td>${b}</td></tr>`).join('')+`<tr class="tot"><td>Net</td><td>${money(r.net)}</td></tr>`;
+  $('tb').innerHTML=rows.map(([a,b,n])=>`<tr><td>${a}${n?`<small>${n}</small>`:''}</td><td>${b}</td></tr>`).join('')+`<tr class="tot"><td>Recovery</td><td>${money(r.net)}</td></tr>`;
   save();
 }
 const bindMoney=(id,k)=>{const el=$(id);el.addEventListener('input',()=>{st[k]=num(el.value);render()});el.addEventListener('blur',()=>{el.value=fmtIn(st[k])})};
