@@ -56,11 +56,16 @@ td small{display:block;color:var(--mut);font-size:13px}
 .dr .in{padding:0 8px}.dr .lab input{font-weight:400;font-size:16px}
 .x,.add{border:1px solid var(--rule);background:none;color:var(--ink);border-radius:6px;min-height:44px;font:500 15px inherit;cursor:pointer}
 .add{width:100%;border-style:dashed;margin-top:2px}.x{font-size:20px;line-height:1;color:var(--mut)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:6px}.top h1{margin:0}
+.inst{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--acc);color:#fff;font:600 15px inherit;cursor:pointer}
+.help{position:relative;background:var(--pan);border-left:4px solid var(--acc);border-radius:6px;padding:14px 52px 14px 16px;margin:10px 0 18px;font-size:15px}
+.help b{display:block;margin-bottom:2px}.help .x{position:absolute;top:6px;right:6px;width:44px}
 .reset{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;min-height:44px;padding:0 14px;font:500 14px inherit;cursor:pointer;width:100%}
 @media(prefers-reduced-motion:no-preference){.bar{transition:left .35s,width .35s}}
 </style></head><body>
 <div class="band">
-<h1>Settlement net calculator</h1>
+<div class="top"><h1>Settlement net calculator</h1><button class="inst" id="inst" hidden>Install app</button></div>
+<div class="help" id="help" hidden><b id="helpT"></b><span id="helpB"></span><button class="x" id="helpX" aria-label="Close">×</button></div>
 <p class="sub">Settlement, less costs, then the fee on what remains, then any further deductions you list. Switch to reverse to find the settlement needed for a target net.</p>
 <div class="grid">
 <div class="pan">
@@ -138,5 +143,25 @@ $('rst').onclick=()=>{st=clone(DEF);fill();render()};
 fill();render();
 }
 </script>
+<script>{
+const b=document.getElementById('inst'),h=document.getElementById('help'),ua=navigator.userAgent;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+let ev=null;
+const help=(t,x)=>{document.getElementById('helpT').textContent=t;document.getElementById('helpB').textContent=x;h.hidden=false};
+if(!standalone){
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+  if(ios||macSafari)b.hidden=false;
+}
+addEventListener('appinstalled',()=>{b.hidden=true;h.hidden=true;ev=null});
+b.addEventListener('click',async()=>{
+  if(ev){ev.prompt();const c=await ev.userChoice;if(c.outcome==='accepted')b.hidden=true;ev=null;return}
+  if(ios)help('Add to your Home Screen','Tap the Share button (the square with an arrow), then choose "Add to Home Screen".');
+  else if(macSafari)help('Add to your Dock','In the menu bar choose File, then "Add to Dock".');
+  else help('Install this app','Open the browser menu and choose "Install" or "Add to Home screen".');
+});
+document.getElementById('helpX').addEventListener('click',()=>{h.hidden=true});
+}</script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body></html>
