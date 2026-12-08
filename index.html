@@ -60,7 +60,7 @@ td small{display:block;color:var(--mut);font-size:13px}
 .inst{margin-left:auto;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mut);font:500 13px inherit;cursor:pointer;white-space:nowrap}.inst:hover{color:var(--ink);border-color:var(--ink)}
 .help{position:relative;background:var(--pan);border-left:4px solid var(--acc);border-radius:6px;padding:14px 52px 14px 16px;margin:10px 0 18px;font-size:15px}
 .help b{display:block;margin-bottom:2px}.help .x{position:absolute;top:6px;right:6px;width:44px}
-.trow{display:flex;align-items:center;gap:12px;margin-bottom:16px}.trow .seg{flex:1;margin:0}.tl{font-size:15px;font-weight:500;color:var(--mut);margin:0}
+.trow{display:flex;align-items:center;gap:12px;margin-bottom:16px}.trow .seg{flex:1;margin:0}.tl{font-size:15px;font-weight:500;color:var(--mut);margin:0;width:4.4em;flex:none}
 .reset{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;min-height:44px;padding:0 14px;font:500 14px inherit;cursor:pointer;width:100%}
 @media(prefers-reduced-motion:no-preference){.bar{transition:left .35s,width .35s}}
 </style></head><body>
@@ -71,7 +71,7 @@ td small{display:block;color:var(--mut);font-size:13px}
 <div class="grid">
 <div class="pan">
   <div class="trow"><div class="tl" id="tgtL">Target</div><div class="seg" role="group" aria-labelledby="tgtL"><button id="mR" aria-pressed="false">Settlement</button><button id="mF" aria-pressed="true">Recovery</button></div></div>
-  <div class="seg" role="group" aria-label="Client"><button id="cM" aria-pressed="true">Minor · 25%</button><button id="cA" aria-pressed="false">Adult · 33.33%</button></div>
+  <div class="trow"><div class="tl" id="plL">Plaintiff</div><div class="seg" role="group" aria-labelledby="plL"><button id="cM" aria-pressed="true">Minor · 25%</button><button id="cA" aria-pressed="false">Adult · 33.33%</button></div></div>
   <div class="f" id="fS"><label for="s">Settlement amount</label><div class="in"><span>$</span><input id="s" inputmode="decimal"></div></div>
   <div class="f" id="fT" hidden><label for="t">Target recovery</label><div class="in"><span>$</span><input id="t" inputmode="decimal"></div></div>
   <div class="f"><label for="c">Costs</label><div class="in"><span>$</span><input id="c" inputmode="decimal"></div></div>
