@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#c8371e"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settlement Net Calculator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Settlement">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+/* VOICE: calm, exact money tool, newspaper graphics desk
+   IDEA: a closing statement: gross on top, ruled deductions, net at the foot
+   PICTURE: the live net figure huge, with a horizontal waterfall of where the money goes
+   COLOUR and TYPE: stone ground, black ink, brick accent for the net; Schibsted Grotesk
+   LAYOUT: inputs column left, statement right; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--mut:light-dark(#5c5852,#a39d94);--pan:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac3,#3a3631);--acc:light-dark(#c8371e,#ef6a4f);--soft:light-dark(#f3f1ed,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding:max(clamp(20px,3.5vw,48px),env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) clamp(20px,3.5vw,48px) max(4vw,16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{color:var(--mut);margin:0 0 22px;max-width:65ch}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--pan);border-radius:6px;padding:20px}
+.seg{display:flex;background:var(--soft);border-radius:6px;padding:4px;gap:4px;margin-bottom:16px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:4px;background:none;color:var(--ink);font:500 15px/1.2 inherit;cursor:pointer;padding:6px 8px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
+.f{margin-bottom:14px}
+.in{display:flex;align-items:center;border:1px solid var(--rule);border-radius:6px;background:var(--pan);padding:0 12px}
+.in:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.in span{color:var(--mut)}
+.in input{flex:1;border:0;background:none;color:var(--ink);font:500 17px/1 inherit;min-height:46px;padding:0 6px;outline:none;font-variant-numeric:tabular-nums;width:100%}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:4px}
+.big{font-size:clamp(40px,7vw,72px);font-weight:700;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cap{color:var(--mut);font-size:15px}
+.wf{margin:22px 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.trk{position:relative;height:22px}
+.bar{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--ink)}
+.bar.d{background:var(--rule)}.bar.n{background:var(--acc)}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:500}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+td{padding:10px 0;border-bottom:1px solid var(--rule)}
+td:last-child{text-align:right;white-space:nowrap}
+tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700;font-size:18px}
+td small{display:block;color:var(--mut);font-size:13px}
+.alt{margin-top:18px;background:var(--soft);border-radius:6px;padding:14px 16px;font-size:15px}
+.alt b{white-space:nowrap}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+.dr .in{padding:0 8px}.dr .lab input{font-weight:400;font-size:16px}
+.x,.add{border:1px solid var(--rule);background:none;color:var(--ink);border-radius:6px;min-height:44px;font:500 15px inherit;cursor:pointer}
+.add{width:100%;border-style:dashed;margin-top:2px}.x{font-size:20px;line-height:1;color:var(--mut)}
+.reset{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:6px;min-height:44px;padding:0 14px;font:500 14px inherit;cursor:pointer;width:100%}
+@media(prefers-reduced-motion:no-preference){.bar{transition:left .35s,width .35s}}
+</style></head><body>
+<div class="band">
+<h1>Settlement net calculator</h1>
+<p class="sub">Settlement, less costs, less the fee, less any further deductions you list. Switch to reverse to find the settlement needed for a target net.</p>
+<div class="grid">
+<div class="pan">
+  <div class="seg" role="group" aria-label="Mode"><button id="mF" aria-pressed="true">Settlement → net</button><button id="mR" aria-pressed="false">Target net → settlement</button></div>
+  <div class="seg" role="group" aria-label="Client"><button id="cM" aria-pressed="true">Minor · 25%</button><button id="cA" aria-pressed="false">Adult · ⅓</button></div>
+  <div class="f" id="fS"><label for="s">Settlement amount</label><div class="in"><span>$</span><input id="s" inputmode="decimal"></div></div>
+  <div class="f" id="fT" hidden><label for="t">Target net</label><div class="in"><span>$</span><input id="t" inputmode="decimal"></div></div>
+  <div class="f"><label for="c">Costs</label><div class="in"><span>$</span><input id="c" inputmode="decimal"></div></div>
+  <div class="f"><label for="p">Fee</label><div class="in"><input id="p" inputmode="decimal"><span>%</span></div><div class="hint">Set by the minor or adult choice. You can type another rate.</div></div>
+  <div class="f"><label>Further deductions</label><div id="dl"></div><button class="add" id="addD">+ Add deduction</button></div>
+  <div class="seg" role="group" aria-label="Fee order" style="margin-top:4px"><button id="oA" aria-pressed="true">Fee after costs</button><button id="oG" aria-pressed="false">Fee on gross</button></div>
+  <button class="reset" id="rst">Reset to defaults</button>
+</div>
+<div class="pan">
+  <div class="res"><div class="big" id="big">$0</div><div class="cap" id="cap">net</div></div>
+  <div class="cap" id="line"></div>
+  <div class="wf" id="wf"></div>
+  <table><tbody id="tb"></tbody></table>
+  <div class="alt" id="alt"></div>
+</div>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={mode:'f',client:'m',s:3500000,t:2000000,c:190000,ded:[{l:'Further deduction',a:750000}],order:'a',pm:25,pa:100/3};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let st;try{st={...clone(DEF),...JSON.parse(localStorage.getItem('setcalc')||'{}')}}catch(e){st=clone(DEF)}
+if(!Array.isArray(st.ded)){st.ded=[{l:'Further deduction',a:typeof st.d==='number'?st.d:750000}]}delete st.d;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dsum=()=>st.ded.reduce((a,x)=>a+(+x.a||0),0);
+const dname=(x,i)=>(x.l||'').trim()||('Deduction '+(i+1));
+const save=()=>{try{localStorage.setItem('setcalc',JSON.stringify(st))}catch(e){}};
+const money=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString('en-US');
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const pct=()=>st.client==='m'?st.pm:st.pa;
+const fmtIn=v=>Math.round(v).toLocaleString('en-US');
+const fmtP=v=>(Math.round(v*1000)/1000).toString();
+function fwd(S,o){const f=pct()/100,C=st.c,D=dsum();const fee=o==='a'?(S-C)*f:S*f;return{S,C,fee,D,net:S-C-fee-D}}
+function rev(T,o){const f=pct()/100,C=st.c,D=dsum();return o==='a'?(T+D)/(1-f)+C:(T+C+D)/(1-f)}
+function fill(){
+  $('s').value=fmtIn(st.s);$('t').value=fmtIn(st.t);$('c').value=fmtIn(st.c);$('p').value=fmtP(pct());
+  $('dl').innerHTML=st.ded.map((x,i)=>`<div class="dr"><div class="in lab"><input data-i="${i}" data-k="l" aria-label="Deduction ${i+1} label" placeholder="Label" value="${esc(x.l)}"></div><div class="in"><span>$</span><input data-i="${i}" data-k="a" inputmode="decimal" aria-label="Deduction ${i+1} amount" value="${fmtIn(+x.a||0)}"></div><button class="x" data-i="${i}" aria-label="Remove deduction ${i+1}">×</button></div>`).join('');
+}
+function render(){
+  const R=st.mode==='r';
+  $('mF').setAttribute('aria-pressed',!R);$('mR').setAttribute('aria-pressed',R);
+  $('cM').setAttribute('aria-pressed',st.client==='m');$('cA').setAttribute('aria-pressed',st.client==='a');
+  $('oA').setAttribute('aria-pressed',st.order==='a');$('oG').setAttribute('aria-pressed',st.order==='g');
+  $('fS').hidden=R;$('fT').hidden=!R;
+  const o=st.order,other=o==='a'?'g':'a';
+  const S=R?rev(st.t,o):st.s, r=fwd(S,o);
+  const who=st.client==='m'?'minor':'adult', ordTxt=o==='a'?'fee taken after costs':'fee taken on the gross';
+  $('big').textContent=money(R?S:r.net);
+  $('cap').textContent=R?'settlement needed':'net';
+  $('line').textContent=(R?`for a ${money(st.t)} net · `:'')+`${who}, ${fmtP(pct())}% ${ordTxt}`;
+  const steps=(o==='a'?[['Costs',r.C],['Fee',r.fee]]:[['Fee',r.fee],['Costs',r.C]]).concat(st.ded.map((x,i)=>[dname(x,i),+x.a||0]));
+  let run=S;const items=[['Settlement',0,S,'']];for(const [l,w] of steps){run-=w;items.push([l,run,w,'d'])}items.push(['Net',0,r.net,'n']);
+  const M=Math.max(S,1);
+  $('wf').innerHTML=items.map(([l,a,w,k])=>`<div class="row"><span>${esc(l)}</span><div class="trk"><div class="bar ${k}" style="left:${Math.max(0,a)/M*100}%;width:${Math.max(0,w)/M*100}%"></div></div><b>${k==='d'?'−':''}${money(w)}</b></div>`).join('');
+  const feeBase=o==='a'?`${fmtP(pct())}% of ${money(S-r.C)} (after costs)`:`${fmtP(pct())}% of ${money(S)} (gross)`;
+  const rows=[['Settlement',money(S),R?'Solved for the target net':''],['Less costs','−'+money(r.C),''],['Less fee','−'+money(r.fee),feeBase],...st.ded.map((x,i)=>['Less '+esc(dname(x,i)),'−'+money(+x.a||0),''])];
+  if(o==='g'){const t=rows[1];rows[1]=rows[2];rows[2]=t}
+  $('tb').innerHTML=rows.map(([a,b,n])=>`<tr><td>${a}${n?`<small>${n}</small>`:''}</td><td>${b}</td></tr>`).join('')+`<tr class="tot"><td>Net</td><td>${money(r.net)}</td></tr>`;
+  const oTxt=other==='a'?'after costs':'on the gross';
+  if(R){const S2=rev(st.t,other),dd=S2-S;$('alt').innerHTML=`If the fee were taken ${oTxt}, you would need <b>${money(S2)}</b> (${dd>=0?money(dd)+' more':money(-dd)+' less'}).`}
+  else{const n2=fwd(S,other).net,dd=n2-r.net;$('alt').innerHTML=`If the fee were taken ${oTxt}, the net would be <b>${money(n2)}</b> (${dd>=0?money(dd)+' more':money(-dd)+' less'}).`}
+  save();
+}
+const bindMoney=(id,k)=>{const el=$(id);el.addEventListener('input',()=>{st[k]=num(el.value);render()});el.addEventListener('blur',()=>{el.value=fmtIn(st[k])})};
+bindMoney('s','s');bindMoney('t','t');bindMoney('c','c');
+$('dl').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i;if(!st.ded[i])return;if(el.dataset.k==='l')st.ded[i].l=el.value;else st.ded[i].a=num(el.value);render()});
+$('dl').addEventListener('focusout',e=>{const el=e.target;if(el.dataset.k==='a'&&st.ded[+el.dataset.i])el.value=fmtIn(st.ded[+el.dataset.i].a)});
+$('dl').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;st.ded.splice(+b.dataset.i,1);fill();render()});
+$('addD').onclick=()=>{st.ded.push({l:'',a:0});fill();render();const ins=$('dl').querySelectorAll('.lab input');ins[ins.length-1]?.focus()};
+$('p').addEventListener('input',()=>{const v=Math.min(99,Math.max(0,num($('p').value)));st[st.client==='m'?'pm':'pa']=v;render()});
+$('p').addEventListener('blur',()=>{$('p').value=fmtP(pct())});
+$('mF').onclick=()=>{st.mode='f';render()};$('mR').onclick=()=>{st.mode='r';render()};
+$('cM').onclick=()=>{st.client='m';fill();render()};$('cA').onclick=()=>{st.client='a';fill();render()};
+$('oA').onclick=()=>{st.order='a';render()};$('oG').onclick=()=>{st.order='g';render()};
+$('rst').onclick=()=>{st=clone(DEF);fill();render()};
+fill();render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body></html>
